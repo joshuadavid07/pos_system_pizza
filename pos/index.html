@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pizza's Finest — POS</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #C0392B;
+    --red-dark: #96281B;
+    --red-light: #E74C3C;
+    --cream: #FDF6EC;
+    --warm-white: #FFFDF9;
+    --charcoal: #1C1C1C;
+    --gray: #6B6B6B;
+    --light-gray: #E8E0D5;
+    --border: #DDD5C8;
+    --green: #27AE60;
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 40px rgba(0,0,0,0.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    min-height: 100vh;
+    color: var(--charcoal);
+  }
+
+  /* HEADER */
+  header {
+    background: var(--charcoal);
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.3);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--red);
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .logo-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: #fff;
+    letter-spacing: 0.5px;
+  }
+
+  .logo-text span { color: var(--red-light); }
+
+  .header-sub {
+    font-size: 12px;
+    color: #999;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* LAYOUT */
+  .pos-layout {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 0;
+    min-height: calc(100vh - 64px);
+  }
+
+  /* LEFT: MENU */
+  .menu-panel {
+    padding: 28px 32px;
+    overflow-y: auto;
+  }
+
+  .menu-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .menu-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: var(--charcoal);
+  }
+
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    width: 220px;
+    transition: border-color 0.2s;
+  }
+
+  .search-bar:focus-within { border-color: var(--red); }
+
+  .search-bar input {
+    border: none;
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--charcoal);
+    background: transparent;
+    width: 100%;
+  }
+
+  .search-icon {
+    color: var(--gray);
+    font-size: 14px;
+    font-style: normal;
+    flex-shrink: 0;
+  }
+
+  /* CATEGORY TABS */
+  .category-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    padding: 7px 18px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gray);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab-btn:hover { border-color: var(--red); color: var(--red); }
+  .tab-btn.active { background: var(--red); border-color: var(--red); color: #fff; }
+
+  /* MENU GRID */
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+  }
+
+  .menu-card {
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    border: 1.5px solid transparent;
+    transition: all 0.25s;
+  }
+
+  .menu-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--red);
+  }
+
+  .menu-card.hidden { display: none; }
+
+  .card-img {
+    width: 100%;
+    height: 150px;
+    background: var(--light-gray);
+    overflow: hidden;
+  }
+
+  .card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .card-body {
+    padding: 14px 16px 16px;
+  }
+
+  .card-name {
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 3px;
+    color: var(--charcoal);
+  }
+
+  .card-category {
+    font-size: 11px;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 8px;
+  }
+
+  .card-price {
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--red);
+    margin-bottom: 12px;
+  }
+
+  .card-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .qty-input {
+    flex: 1;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--charcoal);
+    outline: none;
+    transition: border-color 0.2s;
+    width: 60px;
+  }
+
+  .qty-input:focus { border-color: var(--red); }
+  .qty-input::placeholder { color: #bbb; font-size: 12px; }
+
+  .add-btn {
+    flex: 2;
+    background: var(--red);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 0;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    letter-spacing: 0.3px;
+  }
+
+  .add-btn:hover { background: var(--red-dark); }
+  .add-btn:active { transform: scale(0.97); }
+
+  /* RIGHT: ORDER PANEL */
+  .order-panel {
+    background: var(--warm-white);
+    border-left: 1.5px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 64px;
+    height: calc(100vh - 64px);
+  }
+
+  .order-header {
+    padding: 24px 24px 16px;
+    border-bottom: 1.5px solid var(--border);
+  }
+
+  .order-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--charcoal);
+    margin-bottom: 4px;
+  }
+
+  .order-count {
+    font-size: 12px;
+    color: var(--gray);
+  }
+
+  .order-items {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 24px;
+  }
+
+  .order-empty {
+    text-align: center;
+    color: var(--gray);
+    font-size: 13px;
+    margin-top: 40px;
+    line-height: 1.8;
+  }
+
+  .order-item {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    animation: slideIn 0.2s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .item-info { flex: 1; }
+
+  .item-name {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 3px;
+  }
+
+  .item-qty {
+    font-size: 12px;
+    color: var(--green);
+    font-weight: 500;
+  }
+
+  .item-right { text-align: right; }
+
+  .item-price {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--charcoal);
+    margin-bottom: 4px;
+  }
+
+  .remove-btn {
+    background: none;
+    border: none;
+    color: #ccc;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 0;
+    line-height: 1;
+    transition: color 0.2s;
+  }
+
+  .remove-btn:hover { color: var(--red); }
+
+  /* ORDER FOOTER */
+  .order-footer {
+    padding: 20px 24px;
+    border-top: 1.5px solid var(--border);
+  }
+
+  .total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .total-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--charcoal);
+  }
+
+  .total-amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--red);
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 12px 0;
+  }
+
+  .payment-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 8px;
+  }
+
+  .cash-input {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--charcoal);
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 12px;
+  }
+
+  .cash-input:focus { border-color: var(--red); }
+  .cash-input::placeholder { color: #bbb; }
+
+  .change-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: var(--gray);
+  }
+
+  .change-amount {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--green);
+  }
+
+  .change-amount.negative { color: var(--red); }
+
+  .pay-btn {
+    width: 100%;
+    background: var(--red);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    letter-spacing: 0.5px;
+  }
+
+  .pay-btn:hover { background: var(--red-dark); }
+  .pay-btn:active { transform: scale(0.98); }
+
+  .clear-btn {
+    width: 100%;
+    background: transparent;
+    color: var(--gray);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 9px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: all 0.2s;
+  }
+
+  .clear-btn:hover { border-color: var(--red); color: var(--red); }
+
+  /* RECEIPT MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(3px);
+  }
+
+  .modal-overlay.show { display: flex; }
+
+  .receipt-modal {
+    background: #fff;
+    border-radius: 20px;
+    padding: 36px 32px 28px;
+    width: 360px;
+    max-width: 90vw;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    animation: popIn 0.25s ease;
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .receipt-check {
+    width: 56px;
+    height: 56px;
+    background: #E8F8EF;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+  }
+
+  .receipt-check img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+  }
+
+  .receipt-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    text-align: center;
+    margin-bottom: 4px;
+    color: var(--charcoal);
+  }
+
+  .receipt-date {
+    font-size: 12px;
+    color: var(--gray);
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .receipt-divider {
+    border: none;
+    border-top: 1.5px dashed var(--border);
+    margin: 16px 0;
+  }
+
+  .receipt-items { margin-bottom: 4px; }
+
+  .receipt-item {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    padding: 5px 0;
+    color: var(--charcoal);
+  }
+
+  .receipt-item span:first-child { color: var(--gray); }
+
+  .receipt-total-row {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: 17px;
+    padding: 10px 0 4px;
+    border-top: 1.5px solid var(--border);
+    margin-top: 8px;
+  }
+
+  .receipt-change {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: var(--green);
+    font-weight: 600;
+    padding: 4px 0 12px;
+  }
+
+  .receipt-thanks {
+    text-align: center;
+    font-size: 12px;
+    color: var(--gray);
+    margin: 12px 0 20px;
+    line-height: 1.6;
+  }
+
+  .receipt-btn {
+    width: 100%;
+    background: var(--charcoal);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .receipt-btn:hover { background: #333; }
+
+  .print-btn {
+    width: 100%;
+    background: transparent;
+    color: var(--gray);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: all 0.2s;
+  }
+
+  .print-btn:hover { border-color: var(--charcoal); color: var(--charcoal); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">
+      <img src="logo.png" alt="Logo"> 
+    </div>
+    <div>
+      <div class="logo-text">Pizza's <span>Finest</span></div>
+    </div>
+  </div>
+  <div class="header-sub">Point of Sale System</div>
+</header>
+
+<div class="pos-layout">
+
+  <!-- MENU PANEL -->
+  <div class="menu-panel">
+    <div class="menu-header">
+      <h2 class="menu-title">Menu</h2>
+      <div class="search-bar">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" id="searchInput" placeholder="Search menu..." oninput="filterMenu()">
+      </div>
+    </div>
+
+    <div class="category-tabs">
+      <button class="tab-btn active" onclick="filterCategory('all', this)">All</button>
+      <button class="tab-btn" onclick="filterCategory('pizza', this)">Pizzas</button>
+      <button class="tab-btn" onclick="filterCategory('pasta', this)">Pasta</button>
+      <button class="tab-btn" onclick="filterCategory('sides', this)">Sides</button>
+      <button class="tab-btn" onclick="filterCategory('drinks', this)">Drinks</button>
+    </div>
+
+    <div class="menu-grid" id="menuGrid">
+
+      <!-- PIZZAS -->
+      <!-- Replace src with your own image paths e.g. src="images/margherita.jpg" -->
+      <div class="menu-card" data-category="pizza" data-name="Margherita Pizza">
+        <div class="card-img">
+          <img src="margherita.png" alt="Margherita Pizza">
+        </div>
+        <div class="card-body">
+          <div class="card-name">Margherita Pizza</div>
+          <div class="card-category">Pizza</div>
+          <div class="card-price">PHP 180.00</div>
+          <div class="card-controls">
+            <input type="number" class="qty-input" placeholder="Qty" min="1" id="qty-0">
+            <button class="add-btn" onclick="addToOrder('Margherita Pizza', 180, 'qty-0')">Add to order</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-category="pizza" data-name="Pepperoni Pizza">
+        <div class="card-img">
+          <img src="pep.png" alt="Pepperoni Pizza">
+        </div>
+        <div class="card-body">
+          <div class="card-name">Pepperoni Pizza</div>
+          <div class="card-category">Pizza</div>
+          <div class="card-price">PHP 210.00</div>
+          <div class="card-controls">
+            <input type="number" class="qty-input" placeholder="Qty" min="1" id="qty-1">
+            <button class="add-btn" onclick="addToOrder('Pepperoni Pizza', 210, 'qty-1')">Add to order</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-category="pizza" data-name="BBQ Chicken Pizza">
+        <div class="card-img">
+          <img src="bbq.png" alt="BBQ Chicken Pizza">
+        </div>
+        <div class="card-body">
+          <div class="card-name">BBQ Chicken Pizza</div>
+          <div class="card-category">Pizza</div>
+          <div class="card-price">PHP 230.00</div>
+          <div class="card-controls">
+            <input type="number" class="qty-input" placeholder="Qty" min="1" id="qty-2">
+            <button class="add-btn" onclick="addToOrder('BBQ Chicken Pizza', 230, 'qty-2')">Add to order</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-category="pizza" data-name="Four Cheese Pizza">
+        <div class="card-img">
+          <img src="four cheese.png" alt="Four Cheese Pizza">
+        </div>
+        <div class="card-body">
+          <div class="card-name">Four Cheese Pizza</div>
+          <div class="card-category">Pizza</div>
+          <div class="card-price">PHP 250.00</div>
+          <div class="card-controls">
+            <input type="number" class="qty-input" placeholder="Qty" min="1" id="qty-3">
+            <button class="add-btn" onclick="addToOrder('Four Cheese Pizza', 250, 'qty-3')">Add to order</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-category="pizza" data-name="Hawaiian Pizza">
+        <div class="card-img">
+          <img src="hawai.png" alt="Hawaiian Pizza">
+        </div>
+        <div class="card-body">
+          <div class="card-name">Hawaiian Pizza</div>
+          <div class="card-category">Pizza</div>
+          <div class="card-price">PHP 200.00</div>
+          <div class="card-controls">
+            <input type="number" class="qty-input" placeholder="Qty" min="1" id="qty-4">
+            <button class="add-btn" onclick="addToOrder('Hawaiian Pizza', 200, 'qty-4')">Add to order</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASTA -->
+      <div class="menu-card" data-category="pasta" data-name="Spaghetti Bolognese">
+        <div class="card-img">
+          <img src="bolognese.png" alt="Spaghetti Bolognese">
+        </div>
+        <div class="card-body">
+          <div class="card-name">Spaghetti Bolognese</div>
+          <div class="card-category">Pasta</div>
+          <div class="card-price">PHP 150.00</div>
+          <div class="card-controls">
+            <input type="number" class="qty-input" placeholder="Qty" min="1" id="qty-5">
+            <button class="add-btn" onclick="addToOrder('Spaghetti Bolognese', 150, 'qty-5')">Add to order</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-category="pasta" data-name="Creamy Carbonara">
+        <div class="card-img">
+          <img src="carbonara.png" alt="Creamy Carbonara">
+        </div>
+        <div class="card-body">
+          <div class="card-name">Creamy Carbonara</div>
+          <div class="card-category">Pasta</div>
+          <div class="card-price">PHP 160.00</div>
+          <div class="card-controls">
+            <input type="number" class="qty-input" placeholder="Qty" min="1" id="qty-6">
+            <button class="add-btn" onclick="addToOrder('Creamy Carbonara', 160, 'qty-6')">Add to order</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-category="pasta" data-name="Pesto Pasta">
+        <div class="card-img">
+          <img src="pesto.png" alt="Pesto Pasta">
+        </div>
+        <div class="card-body">
+          <div class="card-name">Pesto Pasta</div>
+          <div class="card-category">Pasta</div>
+          <div class="card-price">PHP 155.00</div>
+          <div class="card-controls">
+            <input type="number" class="qty-input" placeholder="Qty" min="1" id="qty-7">
+            <button class="add-btn" onclick="addToOrder('Pesto Pasta', 155, 'qty-7')">Add to order</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIDES -->
+      <div class="menu-card" data-category="sides" data-name="Garlic Bread">
+        <div class="card-img">
+          <img src="garlicbread.png" alt="Garlic Bread">
+        </div>
+        <div class="card-body">
+          <div class="card-name">Garlic Bread</div>
+          <div class="card-category">Sides</div>
+          <div class="card-price">PHP 60.00</div>
+          <div class="card-controls">
+            <input type="number" class="qty-input" placeholder="Qty" min="1" id="qty-8">
+            <button class="add-btn" onclick="addToOrder('Garlic Bread', 60, 'qty-8')">Add to order</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-category="sides" data-name="Caesar Salad">
+        <div class="card-img">
+          <img src="ceasar.png" alt="Caesar Salad">
+        </div>
+        <div class="card-body">
+          <div class="card-name">Caesar Salad</div>
+          <div class="card-category">Sides</div>
+          <div class="card-price">PHP 90.00</div>
+          <div class="card-controls">
+            <input type="number" class="qty-input" placeholder="Qty" min="1" id="qty-9">
+            <button class="add-btn" onclick="addToOrder('Caesar Salad', 90, 'qty-9')">Add to order</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-category="sides" data-name="Chicken Wings">
+        <div class="card-img">
+          <img src="chicken.png" alt="Chicken Wings">
+        </div>
+        <div class="card-body">
+          <div class="card-name">Chicken Wings</div>
+          <div class="card-category">Sides</div>
+          <div class="card-price">PHP 120.00</div>
+          <div class="card-controls">
+            <input type="number" class="qty-input" placeholder="Qty" min="1" id="qty-10">
+            <button class="add-btn" onclick="addToOrder('Chicken Wings', 120, 'qty-10')">Add to order</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DRINKS -->
+      <div class="menu-card" data-category="drinks" data-name="Iced Tea">
+        <div class="card-img">
+          <img src="icedtea.png" alt="Iced Tea">
+        </div>
+        <div class="card-body">
+          <div class="card-name">Iced Tea</div>
+          <div class="card-category">Drinks</div>
+          <div class="card-price">PHP 50.00</div>
+          <div class="card-controls">
+            <input type="number" class="qty-input" placeholder="Qty" min="1" id="qty-11">
+            <button class="add-btn" onclick="addToOrder('Iced Tea', 50, 'qty-11')">Add to order</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-category="drinks" data-name="Lemonade">
+        <div class="card-img">
+          <img src="lemonade.png" alt="Lemonade">
+        </div>
+        <div class="card-body">
+          <div class="card-name">Lemonade</div>
+          <div class="card-category">Drinks</div>
+          <div class="card-price">PHP 55.00</div>
+          <div class="card-controls">
+            <input type="number" class="qty-input" placeholder="Qty" min="1" id="qty-12">
+            <button class="add-btn" onclick="addToOrder('Lemonade', 55, 'qty-12')">Add to order</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-category="drinks" data-name="Bottled Water">
+        <div class="card-img">
+          <img src="water.png" alt="Bottled Water">
+        </div>
+        <div class="card-body">
+          <div class="card-name">Bottled Water</div>
+          <div class="card-category">Drinks</div>
+          <div class="card-price">PHP 30.00</div>
+          <div class="card-controls">
+            <input type="number" class="qty-input" placeholder="Qty" min="1" id="qty-13">
+            <button class="add-btn" onclick="addToOrder('Bottled Water', 30, 'qty-13')">Add to order</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ORDER PANEL -->
+  <div class="order-panel">
+    <div class="order-header">
+      <div class="order-title">Ordered Items</div>
+      <div class="order-count" id="orderCount">0 items</div>
+    </div>
+
+    <div class="order-items" id="orderItems">
+      <div class="order-empty" id="emptyMsg">
+        No items added yet.<br>Select from the menu to begin.
+      </div>
+    </div>
+
+    <div class="order-footer">
+      <div class="total-row">
+        <span class="total-label">Total</span>
+        <span class="total-amount" id="totalAmount">PHP 0.00</span>
+      </div>
+      <div class="divider"></div>
+      <div class="payment-label">Cash Tendered</div>
+      <input type="number" class="cash-input" id="cashInput" placeholder="Enter amount (PHP)" oninput="updateChange()">
+      <div class="change-row">
+        <span>Change</span>
+        <span class="change-amount" id="changeAmount">PHP 0.00</span>
+      </div>
+      <button class="pay-btn" onclick="processPayment()">Pay!</button>
+      <button class="clear-btn" onclick="clearOrder()">Clear Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- RECEIPT MODAL -->
+<div class="modal-overlay" id="receiptModal">
+  <div class="receipt-modal">
+    <div class="receipt-check">
+      <!-- Replace with your own checkmark icon: <img src="images/check.png" alt="Success"> -->
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#27AE60" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    </div>
+    <div class="receipt-title">Thank you for your order!</div>
+    <div class="receipt-date" id="receiptDate"></div>
+    <hr class="receipt-divider">
+    <div class="receipt-items" id="receiptItems"></div>
+    <div class="receipt-total-row">
+      <span>Total</span>
+      <span id="receiptTotal"></span>
+    </div>
+    <div class="receipt-change">
+      <span>Change</span>
+      <span id="receiptChange"></span>
+    </div>
+    <hr class="receipt-divider">
+    <div class="receipt-thanks">Pizza's Finest &mdash; Thank you for dining with us!<br>Come back soon.</div>
+    <button class="receipt-btn" onclick="newOrder()">New Order</button>
+    <button class="print-btn" onclick="window.print()">Print Receipt</button>
+  </div>
+</div>
+
+<script>
+  // ORDER STATE
+  let orders = {};
+  let total = 0;
+
+  // ADD TO ORDER
+  function addToOrder(name, price, qtyId) {
+    const qtyInput = document.getElementById(qtyId);
+    const qty = parseInt(qtyInput.value);
+
+    if (!qty || qty < 1) {
+      qtyInput.style.borderColor = '#E74C3C';
+      setTimeout(() => qtyInput.style.borderColor = '', 1000);
+      return;
+    }
+
+    if (orders[name]) {
+      orders[name].qty += qty;
+    } else {
+      orders[name] = { price, qty };
+    }
+
+    qtyInput.value = '';
+    renderOrders();
+  }
+
+  // REMOVE ITEM
+  function removeItem(name) {
+    delete orders[name];
+    renderOrders();
+  }
+
+  // RENDER ORDERS
+  function renderOrders() {
+    const container = document.getElementById('orderItems');
+    const keys = Object.keys(orders);
+
+    if (keys.length === 0) {
+      container.innerHTML = '<div class="order-empty">No items added yet.<br>Select from the menu to begin.</div>';
+      total = 0;
+      document.getElementById('totalAmount').textContent = 'PHP 0.00';
+      document.getElementById('orderCount').textContent = '0 items';
+      updateChange();
+      return;
+    }
+
+    total = 0;
+    let html = '';
+    let itemCount = 0;
+
+    keys.forEach(name => {
+      const item = orders[name];
+      const subtotal = item.price * item.qty;
+      total += subtotal;
+      itemCount += item.qty;
+      html += `
+        <div class="order-item">
+          <div class="item-info">
+            <div class="item-name">${name}</div>
+            <div class="item-qty">Qty: ${item.qty}</div>
+          </div>
+          <div class="item-right">
+            <div class="item-price">PHP ${subtotal.toFixed(2)}</div>
+            <button class="remove-btn" onclick="removeItem('${name}')">&#10005;</button>
+          </div>
+        </div>`;
+    });
+
+    container.innerHTML = html;
+    document.getElementById('totalAmount').textContent = `PHP ${total.toFixed(2)}`;
+    document.getElementById('orderCount').textContent = `${itemCount} item${itemCount !== 1 ? 's' : ''}`;
+    updateChange();
+  }
+
+  // UPDATE CHANGE
+  function updateChange() {
+    const cash = parseFloat(document.getElementById('cashInput').value) || 0;
+    const change = cash - total;
+    const el = document.getElementById('changeAmount');
+    el.textContent = `PHP ${change.toFixed(2)}`;
+    el.className = 'change-amount' + (change < 0 ? ' negative' : '');
+  }
+
+  // PROCESS PAYMENT
+  function processPayment() {
+    const keys = Object.keys(orders);
+    if (keys.length === 0) {
+      alert('Please add items to your order first.');
+      return;
+    }
+
+    const cash = parseFloat(document.getElementById('cashInput').value) || 0;
+
+    if (cash < total) {
+      alert('Not enough balance. Please try again.');
+      return;
+    }
+
+    const change = cash - total;
+
+    let itemsHtml = '';
+    keys.forEach(name => {
+      const item = orders[name];
+      itemsHtml += `
+        <div class="receipt-item">
+          <span>${name} x${item.qty}</span>
+          <span>PHP ${(item.price * item.qty).toFixed(2)}</span>
+        </div>`;
+    });
+
+    const now = new Date();
+    document.getElementById('receiptDate').textContent =
+      now.toLocaleDateString('en-PH', { year:'numeric', month:'long', day:'numeric' }) +
+      ' — ' + now.toLocaleTimeString('en-PH', { hour:'2-digit', minute:'2-digit' });
+    document.getElementById('receiptItems').innerHTML = itemsHtml;
+    document.getElementById('receiptTotal').textContent = `PHP ${total.toFixed(2)}`;
+    document.getElementById('receiptChange').textContent = `PHP ${change.toFixed(2)}`;
+
+    document.getElementById('receiptModal').classList.add('show');
+  }
+
+  // NEW ORDER
+  function newOrder() {
+    orders = {};
+    total = 0;
+    document.getElementById('cashInput').value = '';
+    document.getElementById('receiptModal').classList.remove('show');
+    renderOrders();
+  }
+
+  // CLEAR ORDER
+  function clearOrder() {
+    if (Object.keys(orders).length === 0) return;
+    if (confirm('Clear all items from the order?')) {
+      newOrder();
+    }
+  }
+
+  // SEARCH
+  function filterMenu() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    document.querySelectorAll('.menu-card').forEach(card => {
+      const name = card.dataset.name.toLowerCase();
+      card.classList.toggle('hidden', !name.includes(query));
+    });
+  }
+
+  // CATEGORY FILTER
+  let activeCategory = 'all';
+  function filterCategory(cat, btn) {
+    activeCategory = cat;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.menu-card').forEach(card => {
+      const match = cat === 'all' || card.dataset.category === cat;
+      card.classList.toggle('hidden', !match);
+    });
+  }
+</script>
+</body>
+</html>
